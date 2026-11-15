@@ -1,105 +1,100 @@
 # DocuGraph AI
 
-Hybrid document intelligence: vector search (Qdrant) + knowledge graph reasoning (Neo4j),
-fused into auditable, citation-backed answers.
+**Audit evidence, found and cited in minutes.** DocuGraph AI helps CA firms check
+a client's invoices, bank statements, agreements and Tally exports. Your team
+asks a question in plain English; every answer shows the document and page it
+came from. If the file doesn't hold the answer, it says so.
 
-Full spec: see `DocuGraph_AI_Master_Build_Prompt.md`.
+Built by Goodlad Twinstars, Pune. Current focus: a 30-day, ₹15,000 pilot with
+CA firms in Pune (see [docs/CA_PILOT_PLAYBOOK.md](./docs/CA_PILOT_PLAYBOOK.md)).
 
-## Status: Phase 5 — Synthesis Complete
+## What's in this repository
 
-- [x] FastAPI skeleton
-- [x] Config via pydantic-settings
-- [x] Docker Compose (FastAPI + Neo4j + Qdrant)
-- [x] `/health` endpoint
-- [x] Ingestion pipeline (Phase 2): PDF parsing, chunking, extraction, confidence scoring, `POST /ingest`
-- [x] Neo4j/Qdrant indexing (Phase 3), metadata, document stats, and connectivity health
-- [x] Hybrid query (Phase 4): vector search, safe graph search, query planning, and fusion
-- [x] Synthesis + citations (Phase 5): answer generation, citation validation, page lookup, and confidence
-- [ ] Frontend (Phase 6)
+| Folder | What it is |
+|---|---|
+| `backend/` | FastAPI engine: PDF ingestion, Neo4j graph, Qdrant vectors, hybrid retrieval with RRP-inspired rethinking, cited answers |
+| `backend/tools/prepare_audit_file.py` | Converts Tally XML, Excel (.xlsx) and CSV exports into page-numbered PDFs the engine already accepts |
+| `frontend/` | Website and workspace (React, Vite, TypeScript, Tailwind) |
+| `data/sample_audit/` | A fictional client audit file with four planted issues, for demos |
+| `data/sample_contracts/` | Fictional contracts used by the original tests |
+| `scripts/demo_audit.py` | Runs the full audit demo against a running API |
+| `docs/` | PRD, SRS, reference summary, pilot playbook |
 
-## Local dev
+How the engine works is unchanged. Tally and Excel support is a preparation
+step in front of `POST /ingest`, not a change to it.
 
-```bash
-cp .env.example .env        # fill in GROQ_API_KEY, NEO4J_PASSWORD, etc.
-docker-compose up --build
-```
-
-Then check:
-```bash
-curl http://localhost:8000/health
-# {"status": "healthy", "version": "0.1.0"}
-```
-
-Ingest a PDF:
+## Run it locally
 
 ```bash
-curl -X POST http://localhost:8000/ingest \
-  -F "document_id=contract_001" \
-  -F "document_type=contract" \
-  -F "file=@/absolute/path/to/contract.pdf"
-```
-
-The Phase 2 response reports pages, chunks, extracted entities, extracted
-relationships, average confidence, and processing time. When API keys are not
-available or a provider fails, ingestion uses the local deterministic fallback
-so the pipeline remains runnable offline.
-
-## Synthetic contract fixtures
-
-The repository includes five fictional, non-legal documents in
-`data/sample_contracts/`. Generate their PDFs with:
-
-```bash
-.venv/bin/python scripts/generate_sample_pdfs.py
-```
-
-Then ingest them one at a time:
-
-```bash
-for id in 001 002 003 004 005; do
-  curl -X POST http://localhost:8000/ingest \
-    -F "document_id=contract_${id}" \
-    -F "document_type=synthetic_contract" \
-    -F "file=@data/sample_contracts/contract_${id}.pdf"
-done
-```
-
-These fixtures are for local testing only. They are intentionally marked as
-fictional and must not be treated as legal documents.
-
-Check indexed document statistics:
-
-```bash
-curl http://localhost:8000/documents/contract_001/stats
-```
-
-The stats endpoint requires Neo4j and returns entity counts, average confidence
-by entity type, relationship counts, and an overall extraction-quality score.
-
-Check service connectivity:
-
-```bash
+cp .env.example .env          # add GROQ_API_KEY, GEMINI_API_KEY, NEO4J_PASSWORD (8+ characters)
+docker compose up --build -d
 curl http://localhost:8000/health
 ```
 
-Phase 3 health reports the LLM mode plus Neo4j and Qdrant connectivity. With
-Docker stopped, the API reports `degraded`; with Docker running, all three
-services should report their active state.
-
-Run a hybrid query after indexing a document:
+Website and workspace:
 
 ```bash
-curl -X POST http://localhost:8000/query \
-  -H 'Content-Type: application/json' \
-  -d '{"query":"Who does Alice sign with?","document_id":"contract_001","top_k":8}'
+cd frontend
+npm install
+npm run dev                   # http://localhost:5173
 ```
 
-The response contains vector results, graph relationship results, and fused
-ranked chunks. It also contains an answer, validated citations with page
-numbers, synthesis provider, citation coverage, and confidence. Graph retrieval
-uses fixed parameterized Cypher templates; user input is never executed as
-Cypher. If LLM providers are unavailable, the response uses the deterministic
-fallback answer generator.
+The workspace at `/workspace` talks to the API at `VITE_API_URL`
+(default `http://localhost:8000`). CORS already allows `localhost:5173`.
 
-Neo4j browser: http://localhost:7474 (user: `neo4j`, password: whatever you set in `.env`)
-Qdrant dashboard: http://localhost:6333/dashboard
+## Run the audit demo
+
+```bash
+docker compose up -d
+python scripts/demo_audit.py                 # needs httpx and PyMuPDF (both in backend/requirements.txt)
+```
+
+The script converts the sample file to PDFs, ingests each one through
+`POST /ingest`, asks the questions in `data/sample_audit/questions.md` and prints
+every answer with its cited document and page. The sample file plants four
+problems: a short payment, a rate above contract, a payment with no invoice and
+a GSTIN mismatch.
+
+On a real, anonymised client file:
+
+```bash
+python scripts/demo_audit.py --folder ~/client_file_anonymised
+```
+
+Remove names, PAN, GSTIN and account numbers you don't need before you do.
+
+## Prepare Tally and Excel exports
+
+```bash
+cd backend
+python -m tools.prepare_audit_file ~/exports/daybook.xml ~/exports/register.xlsx --out ~/exports/pdf
+```
+
+- **Tally:** export the Day Book or a ledger as XML. Each voucher line becomes
+  `Row N. Date: …; Voucher type: …; Party: …; Ledger: …; Amount: …` with Indian
+  digit grouping.
+- **Excel / CSV:** every sheet is kept; each row becomes one self-describing line.
+- Old `.xls` files: open and save as `.xlsx` first.
+- Scanned PDFs without a text layer are not supported yet (OCR is next).
+
+## API
+
+| Endpoint | Purpose |
+|---|---|
+| `GET /health` | Service status; `degraded` when Neo4j or Qdrant is offline |
+| `POST /ingest` | Upload one PDF (`document_id`, `file`, optional `document_type`) |
+| `GET /documents/{id}/stats` | Entity and relationship counts with extraction quality |
+| `POST /query` | `{"query": "...", "document_id": "optional", "top_k": 8}` returns answer, citations, confidence |
+
+When `document_id` is given, results are limited to that document. Graph search
+uses fixed parameterized Cypher; user text is never executed. Without API keys
+the engine uses its offline fallback so it stays runnable.
+
+## Tests
+
+```bash
+cd backend
+.venv/bin/pytest -q            # or: docker compose exec -T fastapi pytest -q
+```
+
+Neo4j browser: http://localhost:7474 · Qdrant dashboard: http://localhost:6333/dashboard

@@ -23,6 +23,11 @@ _STOP_WORDS = {
 }
 
 
+def _chunk_document(chunk_id: Any) -> str:
+    """Return the document id that ingestion embedded in a chunk id."""
+    return str(chunk_id).rsplit("_chunk_", 1)[0]
+
+
 @dataclass(frozen=True)
 class CypherPlan:
     query: str
@@ -117,6 +122,13 @@ class HybridQueryService:
             query_text, document_id=document_id, limit=graph_limit, max_hops=max_hops
         )
         graph_rows = await self._search_graph(plan)
+        if document_id:
+            # shortcut: scopes graph hits by chunk-id prefix after retrieval; move this into the Cypher template once it is tested on live Neo4j.
+            graph_rows = [
+                row for row in graph_rows
+                if row.get("chunk_ids")
+                and all(_chunk_document(chunk_id) == document_id for chunk_id in row["chunk_ids"])
+            ]
         vector_hits = [VectorHit(**row) for row in vector_rows]
         graph_hits = [GraphHit(**row) for row in graph_rows]
         fused = await rethink_and_rank(
@@ -157,6 +169,8 @@ class HybridQueryService:
                     }
                 )
             fused = hydrated
+        if document_id:
+            fused = [row for row in fused if row.get("document_id") == document_id]
         return {
             "query": query_text,
             "vector_results": [hit.__dict__ for hit in vector_hits],

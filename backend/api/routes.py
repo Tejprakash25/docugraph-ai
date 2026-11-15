@@ -76,8 +76,10 @@ async def ingest_document(
     if not file.filename or not file.filename.lower().endswith(".pdf"):
         raise HTTPException(status_code=400, detail="Only PDF files are accepted")
 
-    content = await file.read()
-    if len(content) > settings.max_upload_size_mb * 1024 * 1024:
+    max_bytes = settings.max_upload_size_mb * 1024 * 1024
+    # Read one byte past the limit so an oversized upload is rejected without buffering all of it.
+    content = await file.read(max_bytes + 1)
+    if len(content) > max_bytes:
         raise HTTPException(
             status_code=413,
             detail=f"PDF exceeds the {settings.max_upload_size_mb} MB upload limit",

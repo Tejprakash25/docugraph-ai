@@ -1,0 +1,6 @@
+# DocuGraph AI by Goodlad Twinstars
+User-agent: *
+Allow: /
+Disallow: /workspace
+
+Sitemap: https://goodladtwinstars.com/sitemap.xml

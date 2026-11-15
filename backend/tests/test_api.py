@@ -145,3 +145,17 @@ def test_public_query_result_does_not_expose_full_chunk_text() -> None:
     assert "text_preview" not in result["vector_results"][0]
     assert "evidence" not in result["graph_results"][0]
     assert len(result["graph_results"][0]["evidence_preview"]) == 240
+
+
+def test_ingest_endpoint_rejects_oversized_upload(monkeypatch) -> None:
+    from api import routes
+
+    monkeypatch.setattr(routes.settings, "max_upload_size_mb", 0)
+    client = TestClient(app)
+    response = client.post(
+        "/ingest",
+        data={"document_id": "too_big"},
+        files={"file": ("big.pdf", make_pdf("Alice signs Acme Corp."), "application/pdf")},
+    )
+    assert response.status_code == 413
+    assert response.json()["status"] == "error"

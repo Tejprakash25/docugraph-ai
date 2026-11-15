@@ -1,0 +1,9 @@
+Date,Narration,Reference,Withdrawal (Rs),Deposit (Rs),Balance (Rs)
+01-08-2026,Opening balance,,,,"18,40,250.00"
+05-08-2026,NEFT from Fresh Basket Retail (fictional) INV-S-2211,N217260812,,"3,12,000.00","21,52,250.00"
+09-08-2026,Salary transfer August 2026,SAL0826,"6,85,000.00",,"14,67,250.00"
+20-08-2026,NEFT to Sharma Traders INV-0418,N232260820,"2,10,000.00",,"12,57,250.00"
+24-08-2026,GST payment July 2026 GSTR-3B,CPIN2608241,"1,04,330.00",,"11,52,920.00"
+28-08-2026,NEFT to Sharma Traders INV-0431,N240260828,"59,000.00",,"10,93,920.00"
+30-08-2026,NEFT to Om Logistics (fictional) freight August,N242260830,"42,480.00",,"10,51,440.00"
+31-08-2026,Closing balance,,,,"10,51,440.00"

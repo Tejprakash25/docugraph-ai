@@ -14,6 +14,10 @@ venv/
 node_modules/
 dist/
 build/
+*.tsbuildinfo
+
+# Prepared audit exports (may hold client data)
+prepared/
 
 # OS
 .DS_Store

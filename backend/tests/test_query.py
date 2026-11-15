@@ -172,3 +172,66 @@ def test_graph_only_hit_with_missing_chunk_is_dropped() -> None:
 
     assert neo4j.requested_chunk_ids == ["chunk-1"]
     assert result["fused_results"] == []
+
+
+class MixedDocumentNeo4j:
+    def search_graph(self, **kwargs):
+        def row(target, chunk_ids):
+            return {
+                "source": "Sharma Traders",
+                "source_type": "Organization",
+                "predicate": "supplies",
+                "target": target,
+                "target_type": "Organization",
+                "confidence": 0.9,
+                "evidence": f"Sharma Traders supplies {target}.",
+                "chunk_ids": chunk_ids,
+                "pages": [[1]],
+                "score": 0.9,
+                "path": [
+                    {
+                        "source": "Sharma Traders",
+                        "source_type": "Organization",
+                        "predicate": "supplies",
+                        "target": target,
+                        "target_type": "Organization",
+                        "confidence": 0.9,
+                    }
+                ],
+                "hops": 1,
+            }
+
+        return [
+            row("Client A", ["client_a_chunk_1"]),
+            row("Client B", ["client_b_chunk_4", "client_a_chunk_1"]),
+            row("Client C", []),
+        ]
+
+    def get_chunks(self, chunk_ids):
+        return [
+            {
+                "chunk_id": chunk_id,
+                "document_id": chunk_id.rsplit("_chunk_", 1)[0],
+                "page_number": 1,
+                "page_numbers": [1],
+                "text": f"Text of {chunk_id}.",
+            }
+            for chunk_id in chunk_ids
+        ]
+
+
+def test_document_scoped_search_never_returns_other_documents() -> None:
+    service = HybridQueryService(
+        qdrant=EmptyQdrant(),
+        neo4j=MixedDocumentNeo4j(),
+        embedder=MatchingEmbedder(),
+    )
+
+    scoped = asyncio.run(service.search("Sharma Traders supplies", document_id="client_a"))
+    assert [row["target"] for row in scoped["graph_results"]] == ["Client A"]
+    assert [row["chunk_id"] for row in scoped["fused_results"]] == ["client_a_chunk_1"]
+    assert "client_b" not in str(scoped)
+
+    unscoped = asyncio.run(service.search("Sharma Traders supplies"))
+    assert len(unscoped["graph_results"]) == 3
+    assert {row["document_id"] for row in unscoped["fused_results"]} == {"client_a", "client_b"}

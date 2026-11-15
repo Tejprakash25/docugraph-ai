@@ -1,74 +1,82 @@
 # DocuGraph AI — Project Plan
 
+## Positioning (from 15 November 2026)
+
+We sell one finished job, not a technology: **audit evidence, found and cited
+in minutes, for CA firms in Pune.** A firm uploads a client's invoices, bank
+statements, agreements and Tally exports, asks what it needs to check, and gets
+answers that cite the page.
+
+The engine stays exactly the same; only the story changes. Product and
+business detail: [docs/DocuGraph_AI_PRD_v1.4.md](./docs/DocuGraph_AI_PRD_v1.4.md)
+and [docs/CA_PILOT_PLAYBOOK.md](./docs/CA_PILOT_PLAYBOOK.md).
+
 ## Phase 1 ✅ DONE: Foundation
 
-- FastAPI skeleton
-- Environment configuration
-- Docker Compose with FastAPI, Neo4j, and Qdrant
-- `/health` endpoint
+- FastAPI skeleton, environment configuration, Docker Compose (FastAPI, Neo4j, Qdrant), `/health`
 
 ## Phase 2 ✅ DONE: Ingestion
 
-- PDF parsing with PyMuPDF
-- Document chunking: 300–500 tokens with 50-token overlap
-- LLM entity and relationship extraction
-- Confidence scoring
-- `POST /ingest` endpoint
-
-Implemented with PyMuPDF, page-aware token windows, confidence-scored extraction,
-Groq → Gemini → local fallback behavior, upload validation, and automated tests.
+- PyMuPDF parsing, page-aware 300–500 token chunks with 50-token overlap
+- LLM entity and relationship extraction with confidence scores
+- Groq → Gemini → local fallback, upload validation, `POST /ingest`
 
 ## Phase 3 ✅ DONE: Indexing
 
-- Store extracted triplets in Neo4j
-- Store embeddings in Qdrant
-- Store document and chunk metadata
-- `/documents/{id}/stats` endpoint
-- Full `/health` endpoint with database connectivity checks
-
-Implemented with Neo4j graph persistence, Qdrant vector persistence, 384-dimensional
-embeddings with a deterministic offline fallback, document quality statistics, and
-degraded-service health reporting.
+- Neo4j triplets with provenance, Qdrant embeddings, document and chunk metadata
+- `/documents/{id}/stats`, dependency-aware `/health`
 
 ## Phase 4 ✅ DONE: Query Processing
 
-- Vector search
-- Natural-language-to-Cypher translation
-- Graph search
-- Search fusion and ranking
-
-Implemented with bounded Qdrant retrieval, parameterized Neo4j graph search,
-safe natural-language query planning, weighted vector/graph fusion, and RRP-inspired
-semantic and structural path rethinking before provenance-chunk ranking.
+- Bounded vector search, parameterized graph search (up to 3 hops)
+- RRP-inspired path rethinking before provenance-chunk ranking
+- Fixed 15 Nov 2026: `document_id` now limits graph and fused results to that document
 
 ## Phase 5 ✅ DONE: Synthesis
 
-- LLM-generated answers
-- `[chunk_id]` citation parsing
-- Page lookup for citations
-- Confidence annotation
+- Groq → Gemini → deterministic synthesis, `[chunk_id]` allowlisting, page lookup,
+  confidence and citation coverage, response redaction
 
-Implemented with Groq → Gemini → deterministic fallback synthesis, strict
-retrieved-chunk citation allowlisting, page metadata resolution, invalid
-citation removal, and auditable confidence/citation-coverage scores.
+## Phase 6 ✅ DONE: Frontend (15 Nov 2026)
 
-## Phase 6: Frontend
+- React + Vite + TypeScript + Tailwind, white theme from the logo colours (60/30/10)
+- Pages: Home, How it works, Pricing, About, Book a pilot, Workspace, Terms,
+  Privacy, Cookies, 404; `robots.txt`, `sitemap.xml`, favicon, Vercel rewrites
+- Workspace: add PDFs, ask questions, numbered citations with document, page and excerpt,
+  "not found" state, service status
+- Not built: vis.js graph view and metrics page. Deferred because CA firms judge the
+  product by its cited answers; revisit after the pilots.
 
-- React + Vite + Tailwind
-- Query form
-- Answer display
-- vis.js graph visualization
-- Citation panel
-- Metrics page
+## Phase 6b ✅ DONE: Audit file support (15 Nov 2026)
+
+- `backend/tools/prepare_audit_file.py`: Tally XML, Excel and CSV → page-numbered PDFs
+- `data/sample_audit/`: fictional client file with four planted issues
+- `scripts/demo_audit.py`: end-to-end demo through the public API
 
 ## Phase 7: Integration and Ship
 
-- End-to-end tests
-- 50-question benchmark
-- Performance improvements
-- Deploy backend to Railway
-- Deploy frontend to Vercel
+- End-to-end tests on live Neo4j and Qdrant
+- 50-question benchmark, including the sample audit questions, against vector-only and graph-only baselines
+- Host the API on a server in India; deploy the website to Vercel
+- Authentication for the workspace before any real client file is loaded
+
+## 90-day business plan
+
+| Weeks | Goal | Done when |
+|---|---|---|
+| 1–4 | Finish the frontend, Tally/Excel support, demo on an anonymised audit file | Demo runs on a real anonymised file with an LLM key configured |
+| 5–8 | Meet 20 CA firms in Pune | 3 paid pilots signed |
+| 9–12 | Measure hours saved, convert pilots | 1 conversion to the Firm plan, 2 written testimonials |
+
+**Decision rule at day 90:** 3 paid pilots and 1 conversion → register the
+company and go full speed (GST notices next, then the CAs' SME clients). Below
+that → keep it as the final-year project, research paper and an engine for client
+projects.
+
+**Stop doing now:** more website polish, more features, more AI tooling. The next
+bottleneck is conversations, not code.
 
 ## Current Status
 
-Phases 1, 2, 3, 4, and 5 are complete. Phase 6 — frontend — is next.
+Phases 1–6 are complete. Next: weeks 1–4 demo on a real anonymised audit file,
+then Phase 7 hosting and workspace authentication before the first pilot.
