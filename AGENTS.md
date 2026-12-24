@@ -66,7 +66,7 @@ DocuGraph AI is a Python FastAPI backend for PDF document intelligence:
 - Neo4j stores entities and relationships.
 - Qdrant stores embeddings and chunk metadata.
 - Docker Compose runs FastAPI, Neo4j, and Qdrant.
-- React/Vite/Tailwind frontend work is Phase 6 and does not exist yet.
+- React/Vite/Tailwind frontend work is in `frontend/` (Phase 6).
 
 The authoritative implementation plan is [PROJECT_PLAN.md](./PROJECT_PLAN.md).
 Product requirements are in [docs/DocuGraph_AI_PRD_v1.2.md](./docs/DocuGraph_AI_PRD_v1.2.md).
@@ -86,6 +86,9 @@ Phase 6 is frontend implementation. Phase 7 is end-to-end integration,
 benchmarking, performance, security hardening, and deployment. Do not introduce
 Phase 6 or Phase 7 work while fixing a Phase 1–5 issue unless the task explicitly
 requires it.
+
+For frontend interface build, design, audit, refactor, or preview work, follow
+[`frontend/Anti_Slop_UI.md`](./frontend/Anti_Slop_UI.md) as the UI design standard.
 
 After every completed phase or major task, review and update the project
 documentation as needed:
