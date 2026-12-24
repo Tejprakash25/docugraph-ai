@@ -39,13 +39,16 @@ and [docs/CA_PILOT_PLAYBOOK.md](./docs/CA_PILOT_PLAYBOOK.md).
 
 ## Phase 6 ✅ DONE: Frontend (15 Nov 2026)
 
+The Phase 6 scope is complete. The graph view and metrics page below are
+intentionally deferred and are not Phase 6 completion blockers.
+
 - React + Vite + TypeScript + Tailwind, white theme from the logo colours (60/30/10)
 - Pages: Home, How it works, Pricing, About, Book a pilot, Workspace, Terms,
   Privacy, Cookies, 404; `robots.txt`, `sitemap.xml`, favicon, Vercel rewrites
 - Workspace: add PDFs, ask questions, numbered citations with document, page and excerpt,
   "not found" state, service status
-- Not built: vis.js graph view and metrics page. Deferred because CA firms judge the
-  product by its cited answers; revisit after the pilots.
+- Deferred: vis.js graph view and metrics page; reconsider after the pilots because CA firms
+  judge the product by its cited answers.
 
 ## Phase 6b ✅ DONE: Audit file support (15 Nov 2026)
 
@@ -64,7 +67,7 @@ and [docs/CA_PILOT_PLAYBOOK.md](./docs/CA_PILOT_PLAYBOOK.md).
 
 | Weeks | Goal | Done when |
 |---|---|---|
-| 1–4 | Finish the frontend, Tally/Excel support, demo on an anonymised audit file | Demo runs on a real anonymised file with an LLM key configured |
+| 1–4 | Demo on an anonymised audit file and prepare for pilot conversations | Demo runs on a real anonymised file with an LLM key configured |
 | 5–8 | Meet 20 CA firms in Pune | 3 paid pilots signed |
 | 9–12 | Measure hours saved, convert pilots | 1 conversion to the Firm plan, 2 written testimonials |
 
@@ -78,5 +81,6 @@ bottleneck is conversations, not code.
 
 ## Current Status
 
-Phases 1–6 are complete. Next: weeks 1–4 demo on a real anonymised audit file,
-then Phase 7 hosting and workspace authentication before the first pilot.
+Phases 1–6 are complete; the graph view and metrics page remain intentionally
+deferred. Next: demo on a real anonymised audit file, then Phase 7 hosting and
+workspace authentication before the first pilot.
